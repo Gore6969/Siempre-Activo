@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mantener Activo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0ede8;
+    --muted: rgba(240,237,232,0.45);
+    --accent-on: #00e5a0;
+    --accent-on-dim: rgba(0,229,160,0.12);
+    --accent-off: #ff4d6d;
+    --accent-off-dim: rgba(255,77,109,0.10);
+    --ring-on: rgba(0,229,160,0.25);
+    --ring-off: rgba(255,77,109,0.2);
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    transition: opacity 1.2s ease, background 1.2s ease;
+    z-index: 0;
+  }
+  .bg-glow-1 {
+    width: 500px; height: 500px;
+    top: -120px; right: -100px;
+    background: rgba(0,229,160,0.06);
+    opacity: 0;
+  }
+  .bg-glow-2 {
+    width: 400px; height: 400px;
+    bottom: -100px; left: -80px;
+    background: rgba(0,229,160,0.04);
+    opacity: 0;
+  }
+  body.active .bg-glow-1 { opacity: 1; }
+  body.active .bg-glow-2 { opacity: 1; }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.03) inset;
+  }
+
+  .icon-wrap {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    transition: border-color 0.6s ease, background 0.6s ease, box-shadow 0.6s ease;
+    position: relative;
+  }
+
+  .icon-wrap svg {
+    width: 36px;
+    height: 36px;
+    transition: opacity 0.4s ease;
+  }
+  .icon-moon { opacity: 1; position: absolute; }
+  .icon-sun  { opacity: 0; position: absolute; }
+
+  body.active .icon-wrap {
+    border-color: var(--accent-on);
+    background: var(--accent-on-dim);
+    box-shadow: 0 0 40px var(--ring-on);
+  }
+  body.active .icon-moon { opacity: 0; }
+  body.active .icon-sun  { opacity: 1; }
+
+  .pulse-ring {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-on);
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.active .pulse-ring {
+    animation: pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { transform: scale(1);    opacity: 0.5; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: rgba(255,255,255,0.03);
+    margin-bottom: 2.5rem;
+    transition: all 0.5s ease;
+  }
+  .status-pill .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+  }
+  body.active .status-pill {
+    border-color: var(--accent-on);
+    color: var(--accent-on);
+    background: var(--accent-on-dim);
+  }
+  body.active .status-pill .dot {
+    background: var(--accent-on);
+    box-shadow: 0 0 8px var(--accent-on);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  button {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-on {
+    background: var(--accent-on);
+    border-color: var(--accent-on);
+    color: #050f0a;
+  }
+  .btn-on:not(:disabled):hover {
+    box-shadow: 0 0 24px var(--ring-on);
+  }
+
+  .btn-off {
+    background: transparent;
+    border-color: rgba(255,77,109,0.4);
+    color: var(--accent-off);
+  }
+  .btn-off:not(:disabled):hover {
+    background: var(--accent-off-dim);
+    border-color: var(--accent-off);
+  }
+
+  .timer {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2rem;
+    letter-spacing: 0.05em;
+    transition: color 0.5s ease;
+    min-height: 1.2em;
+  }
+  body.active .timer { color: rgba(0,229,160,0.6); }
+
+  .notice {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    line-height: 1.7;
+    opacity: 0.7;
+  }
+
+  .error-msg {
+    font-size: 0.8rem;
+    color: var(--accent-off);
+    margin-top: 1rem;
+    min-height: 1.2em;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="card" role="main">
+
+  <div class="icon-wrap" aria-hidden="true">
+    <div class="pulse-ring"></div>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="var(--accent-on)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/>
+      <line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/>
+      <line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+  </div>
+
+  <h1>Mantener Activo</h1>
+  <p class="subtitle">Evita que la pantalla se apague y que el sistema entre en suspensión.</p>
+
+  <div class="status-pill" id="statusPill" aria-live="polite">
+    <span class="dot"></span>
+    <span id="statusText">Inactivo</span>
+  </div>
+
+  <div class="btn-group" role="group" aria-label="Controles de suspensión">
+    <button class="btn-on" id="btnActivar" onclick="activar()">
+      Activar
+    </button>
+    <button class="btn-off" id="btnDesactivar" onclick="desactivar()" disabled>
+      Desactivar
+    </button>
+  </div>
+
+  <div class="timer" id="timer" aria-live="polite"></div>
+  <div class="error-msg" id="errorMsg" role="alert"></div>
+
+  <p class="notice">
+    Requiere que esta pestaña permanezca abierta.<br>
+    La pantalla permanecerá encendida mientras esté activo.
+  </p>
+
+</div>
+
+<script>
+  let wakeLock = null;
+  let startTime = null;
+  let timerInterval = null;
+
+  async function activar() {
+    if (!('wakeLock' in navigator)) {
+      mostrarError('Tu navegador no soporta Wake Lock API. Prueba con Chrome o Edge.');
+      return;
+    }
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      document.body.classList.add('active');
+      document.getElementById('statusText').textContent = 'Activo';
+      document.getElementById('btnActivar').disabled = true;
+      document.getElementById('btnDesactivar').disabled = false;
+      document.getElementById('errorMsg').textContent = '';
+      startTime = Date.now();
+      iniciarTimer();
+
+      wakeLock.addEventListener('release', () => {
+        if (document.body.classList.contains('active')) {
+          desactivar(true);
+        }
+      });
+    } catch (err) {
+      mostrarError('No se pudo activar: ' + err.message);
+    }
+  }
+
+  function desactivar(forzado = false) {
+    if (wakeLock) {
+      wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+    document.body.classList.remove('active');
+    document.getElementById('statusText').textContent = 'Inactivo';
+    document.getElementById('btnActivar').disabled = false;
+    document.getElementById('btnDesactivar').disabled = true;
+    detenerTimer();
+    if (forzado) {
+      document.getElementById('errorMsg').textContent = 'El bloqueo se liberó automáticamente (pantalla bloqueada o pestaña en segundo plano).';
+    } else {
+      document.getElementById('errorMsg').textContent = '';
+    }
+  }
+
+  function iniciarTimer() {
+    timerInterval = setInterval(() => {
+      const secs = Math.floor((Date.now() - startTime) / 1000);
+      const h = String(Math.floor(secs / 3600)).padStart(2,'0');
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2,'0');
+      const s = String(secs % 60).padStart(2,'0');
+      document.getElementById('timer').textContent = `Activo durante ${h}:${m}:${s}`;
+    }, 1000);
+  }
+
+  function detenerTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('timer').textContent = '';
+  }
+
+  function mostrarError(msg) {
+    document.getElementById('errorMsg').textContent = msg;
+  }
+
+  document.addEventListener('visibilitychange', async () => {
+    if (wakeLock !== null && document.visibilityState === 'visible') {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch {}
+    }
+  });
+</script>
+</body>
+</html>
